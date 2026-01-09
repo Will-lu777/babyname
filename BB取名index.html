@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 灵感取名大师 - 专属定制报告</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Serif SC', serif; background-color: #fdfcf8; color: #4a4a4a; }
+        .glass-morphism { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .gradient-text { background: linear-gradient(135deg, #b8860b 0%, #8b4513 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .btn-primary { background: linear-gradient(135deg, #4a4a4a 0%, #2d2d2d 100%); transition: all 0.3s ease; }
+        .btn-primary:active { transform: scale(0.98); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade { animation: fadeIn 0.6s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div class="fixed inset-0 opacity-[0.03] pointer-events-none" style="background-image: url('https://www.transparenttextures.com/patterns/natural-paper.png');"></div>
+
+    <div class="max-w-md mx-auto px-6 py-12 relative">
+        <header class="text-center mb-10 animate-fade">
+            <h1 class="text-4xl font-bold gradient-text tracking-tighter">AI 灵感取名</h1>
+            <div class="h-1 w-12 bg-gray-300 mx-auto mt-4 mb-2"></div>
+            <p class="text-xs uppercase tracking-[0.2em] text-gray-400 font-light">Customized Naming Report</p>
+        </header>
+
+        <section id="input-card" class="glass-morphism rounded-3xl p-8 shadow-2xl animate-fade">
+            <div class="space-y-8">
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-3">姓氏</label>
+                    <input type="text" id="lastName" placeholder="请输入姓氏" class="w-full bg-transparent border-b-2 border-gray-100 py-2 focus:border-gray-800 outline-none text-xl transition-colors">
+                </div>
+
+                <div class="flex gap-4">
+                    <div class="flex-1">
+                        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-3">性别</label>
+                        <select id="gender" class="w-full bg-transparent border-b-2 border-gray-100 py-2 focus:border-gray-800 outline-none text-sm">
+                            <option value="boy">乾 (男宝宝)</option>
+                            <option value="girl">坤 (女宝宝)</option>
+                        </select>
+                    </div>
+                    <div class="flex-1">
+                        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-3">取名风格</label>
+                        <select id="style" class="w-full bg-transparent border-b-2 border-gray-100 py-2 focus:border-gray-800 outline-none text-sm">
+                            <option value="classic">诗经楚辞</option>
+                            <option value="zen">禅意极简</option>
+                            <option value="modern">现代灵动</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-3">出生时辰 (精准分析五行)</label>
+                    <input type="datetime-local" id="birth" class="w-full bg-transparent border-b-2 border-gray-100 py-2 focus:border-gray-800 outline-none text-sm text-gray-600">
+                </div>
+
+                <button onclick="startAnalyze()" class="btn-primary w-full text-white py-5 rounded-2xl font-bold tracking-widest text-sm shadow-xl mt-4">
+                    开始智算生成
+                </button>
+            </div>
+        </section>
+
+        <section id="loader" class="hidden py-20 text-center animate-fade">
+            <div class="flex justify-center space-x-2 mb-6">
+                <div class="w-2 h-2 bg-gray-800 rounded-full animate-bounce"></div>
+                <div class="w-2 h-2 bg-gray-800 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                <div class="w-2 h-2 bg-gray-800 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+            </div>
+            <p class="text-xs text-gray-400 tracking-[0.3em]">正在解析周易五行与文学意象</p>
+        </section>
+
+        <section id="result-page" class="hidden space-y-6">
+            <div class="glass-morphism rounded-3xl p-8 border-l-4 border-gray-800 animate-fade">
+                <h3 class="text-xs font-bold text-gray-400 tracking-widest mb-4">■ 命盘简析</h3>
+                <p id="analysis-text" class="text-sm leading-loose text-gray-600 font-light"></p>
+            </div>
+
+            <div id="name-container" class="space-y-4"></div>
+
+            <button onclick="location.reload()" class="w-full py-4 text-xs text-gray-400 tracking-widest">
+                返回重新生成
+            </button>
+        </section>
+    </div>
+
+    <script>
+        // 模拟的高质量名字库
+        const nameLib = {
+            classic: ["予怀", "见青", "望舒", "知礼", "晚舟", "素锦", "清微", "云深"],
+            zen: ["一诺", "无尘", "止水", "空见", "若愚", "觉然", "观心", "本源"],
+            modern: ["时予", "沐辰", "星遥", "以纯", "嘉遇", "浅沫", "逾明", "至安"]
+        };
+
+        function startAnalyze() {
+            const lastName = document.getElementById('lastName').value;
+            const birth = document.getElementById('birth').value;
+            if(!lastName) return alert("请输入姓氏");
+
+            document.getElementById('input-card').classList.add('hidden');
+            document.getElementById('loader').classList.remove('hidden');
+
+            setTimeout(() => {
+                renderResults(lastName, birth);
+            }, 2000);
+        }
+
+        function renderResults(lastName, birth) {
+            document.getElementById('loader').classList.add('hidden');
+            document.getElementById('result-page').classList.remove('hidden');
+
+            // 简单的五行推算逻辑模拟
+            const elements = ["金", "木", "水", "火", "土"];
+            const luck = elements[Math.floor(Math.random() * 5)];
+            const style = document.getElementById('style').value;
+            
+            document.getElementById('analysis-text').innerHTML = 
+                `经推算，宝宝命理【${luck}】元素较弱。取名宜用带“${luck}”意向之字。结合${document.getElementById('style').options[document.getElementById('style').selectedIndex].text}风格，为您精选以下方案：`;
+
+            let html = '';
+            const selectedNames = nameLib[style].sort(() => 0.5 - Math.random()).slice(0, 4);
+
+            selectedNames.forEach((n, i) => {
+                html += `
+                    <div class="glass-morphism rounded-3xl p-6 animate-fade" style="animation-delay: ${i * 0.2}s">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-3xl font-bold tracking-tighter">${lastName}${n}</span>
+                            <span class="text-[10px] px-3 py-1 bg-gray-100 rounded-full text-gray-400">评分 9.8</span>
+                        </div>
+                        <p class="text-xs text-gray-400 leading-relaxed italic border-l-2 border-gray-100 pl-3">
+                            意蕴：取自古语，寓意“${n}”之意，既具古典底蕴，又不失现代之风，读音平仄和谐，字形匀称。
+                        </p>
+                    </div>
+                `;
+            });
+            document.getElementById('name-container').innerHTML = html;
+        }
+    </script>
+</body>
+</html>
